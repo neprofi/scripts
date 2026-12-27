@@ -16,21 +16,16 @@ fi
 systemctl restart dnsmasq
 
 echo "--- 2. Создание RAID 0 ---"
-# Загружаем модуль RAID и ждем устройства
 modprobe md_mod || true
 sleep 2
 
-# Останавливаем старый RAID, если был
 mdadm --stop /dev/md0 2>/dev/null || true
-# Очищаем суперблоки
 wipefs -a /dev/sdb 2>/dev/null || true
 wipefs -a /dev/sdc 2>/dev/null || true
 
-# Создаем RAID
 mdadm --create /dev/md0 --level=0 --raid-devices=2 /dev/sdb /dev/sdc --force || true
 mdadm --detail --scan > /etc/mdadm.conf || true
 
-# Разметка
 echo -e "n\np\n1\n\n\nw" | fdisk /dev/md0 || true
 sleep 2
 mkfs.ext4 -F /dev/md0p1 || true
@@ -88,7 +83,6 @@ systemctl enable --now httpd2
 systemctl enable --now mariadb
 
 echo "--- 7. Настройка MariaDB ---"
-# Инициализация базы, если она пустая (частая проблема в ALT Linux)
 if [ ! -d "/var/lib/mysql/mysql" ]; then
     systemctl stop mariadb 2>/dev/null || true
     mysql_install_db --user=mysql --datadir=/var/lib/mysql --force || true
@@ -96,11 +90,16 @@ if [ ! -d "/var/lib/mysql/mysql" ]; then
     systemctl start mariadb
 fi
 
-# Ждем полного запуска MariaDB
 sleep 4
 
+# Аналог mysql_secure_installation без интерактива (чтобы не было бесконечного цикла)
+mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED BY 'P@ssw0rd';" || true
+mysql -u root -p'P@ssw0rd' -e "DELETE FROM mysql.user WHERE User='';" || true
+mysql -u root -p'P@ssw0rd' -e "DROP DATABASE IF EXISTS test;" || true
+mysql -u root -p'P@ssw0rd' -e "FLUSH PRIVILEGES;" || true
+
 # Создаем базу данных
-mysql -e "CREATE DATABASE IF NOT EXISTS webdb;" || true
+mysql -u root -p'P@ssw0rd' -e "CREATE DATABASE IF NOT EXISTS webdb;" || true
 
 echo "--- 8. Монтирование диска и копирование сайта ---"
 # 1) Основной способ: по метке тома
@@ -137,13 +136,13 @@ fi
 
 # Импорт базы данных
 if [[ -f /root/web/dump.sql ]]; then
-  mysql webdb < /root/web/dump.sql || true
+  mysql -u root -p'P@ssw0rd' webdb < /root/web/dump.sql || true
 fi
 
 # Создание пользователя
-mysql -e "CREATE USER IF NOT EXISTS 'web'@'%' IDENTIFIED BY 'P@ssw0rd';" || true
-mysql -e "GRANT ALL PRIVILEGES ON webdb.* TO 'web'@'%';" || true
-mysql -e "FLUSH PRIVILEGES;" || true
+mysql -u root -p'P@ssw0rd' -e "CREATE USER IF NOT EXISTS 'web'@'%' IDENTIFIED BY 'P@ssw0rd';" || true
+mysql -u root -p'P@ssw0rd' -e "GRANT ALL PRIVILEGES ON webdb.* TO 'web'@'%';" || true
+mysql -u root -p'P@ssw0rd' -e "FLUSH PRIVILEGES;" || true
 
 echo "--- 9. Настройка PHP приложения ---"
 if [[ -f /root/web/index.php ]]; then
