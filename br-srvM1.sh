@@ -18,7 +18,7 @@ echo "--- 2. Настройки интерфейса /etc/net/iface/enp0s3 ---"
 IFACE_DIR="/etc/net/iface/enp0s3"
 mkdir -p "$IFACE_DIR"
 echo "default via 192.168.3.1" > "${IFACE_DIR}/ipv4route"
-echo "nameserver 127.0.0.1" > "${IFACE_DIR}/resolv.conf"
+echo "nameserver 8.8.8.8" > "${IFACE_DIR}/resolv.conf"
 
 echo "--- 3. Задача @reboot в crontab (с шапкой) ---"
 REBOOT_JOBS=(
