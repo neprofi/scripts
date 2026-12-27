@@ -17,7 +17,7 @@ EOF
 echo "--- 2. Настройки в /etc/net/iface ---"
 mkdir -p /etc/net/iface
 echo "default via 192.168.1.1" > /etc/net/iface/ipv4route
-echo "nameserver 127.0.0.1" > /etc/net/iface/resolv.conf
+echo "nameserver 77.88.8.8" > /etc/net/iface/resolv.conf
 
 echo "--- 3. Задача @reboot в crontab (с шапкой и табами) ---"
 REBOOT_JOBS=(
