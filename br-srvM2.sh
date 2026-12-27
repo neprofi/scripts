@@ -187,16 +187,6 @@ if [[ -d /mnt/add_cd/docker ]]; then
   cp -r /mnt/add_cd/docker/* /root/docker/ || true
 fi
 
-mkdir -p /root/docker
-if [[ -d /mnt/add_cd/docker ]]; then
-  cp -r /mnt/add_cd/docker/* /root/docker/ || true
-fi
-
-mkdir -p /root/docker
-if [[ -d /mnt/add_cd/docker ]]; then
-  cp -r /mnt/add_cd/docker/* /root/docker/ || true
-fi
-
 # Загрузка образов
 if [[ -f /root/docker/site_latest.tar ]]; then
   docker image load -i /root/docker/site_latest.tar || true
