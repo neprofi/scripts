@@ -153,15 +153,43 @@ echo "--- 6. Настройка Docker и развертывание прило�
 systemctl enable --now docker
 systemctl status docker --no-pager || true
 
-# Ищем диск объемом ~930 МБ (Additional.iso)
-ADD_CD_DEV=$(lsblk -dpno NAME,SIZE | awk '$2 ~ /^9[0-9][0-9](\.[0-9])?M$/ {print $1; exit}')
+# 1) Основной способ: по метке тома
+ADD_CD_DEV=$(blkid -L "Additional.iso" 2>/dev/null || true)
+
+# 2) Fallback 1: любое устройство с файловой системой iso9660
+if [[ -z "$ADD_CD_DEV" ]]; then
+  ADD_CD_DEV=$(blkid -t TYPE=iso9660 -o device 2>/dev/null | head -n1 || true)
+fi
+
+# 3) Fallback 2: поиск по размеру: ~600–700 МБ или ~900–999 МБ
+if [[ -z "$ADD_CD_DEV" ]]; then
+  ADD_CD_DEV=$(lsblk -dpno NAME,SIZE | awk '
+    $2 ~ /^[6-7][0-9][0-9](\.[0-9])?M$/ {print $1; exit}
+    $2 ~ /^9[0-9][0-9](\.[0-9])?M$/    {print $1; exit}
+  ')
+fi
+
+# 4) Последний fallback: /dev/sr0
+if [[ -z "$ADD_CD_DEV" ]]; then
+  ADD_CD_DEV="/dev/sr0"
+fi
 
 if [[ -n "$ADD_CD_DEV" ]]; then
   echo "Найден диск с Additional.iso: $ADD_CD_DEV"
   mkdir -p /mnt/add_cd
-  mount "$ADD_CD_DEV" /mnt/add_cd || true
+  mount "$ADD_CD_DEV" /mnt/add_cd 2>/dev/null || true
 else
-  echo "ВНИМАНИЕ: Диск объемом ~930 МБ не найден. Образы Docker не будут скопированы."
+  echo "ВНИМАНИЕ: Устройство с меткой 'Additional.iso' и подходящим размером не найдено. Образы Docker не будут скопированы."
+fi
+
+mkdir -p /root/docker
+if [[ -d /mnt/add_cd/docker ]]; then
+  cp -r /mnt/add_cd/docker/* /root/docker/ || true
+fi
+
+mkdir -p /root/docker
+if [[ -d /mnt/add_cd/docker ]]; then
+  cp -r /mnt/add_cd/docker/* /root/docker/ || true
 fi
 
 mkdir -p /root/docker

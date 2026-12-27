@@ -103,8 +103,30 @@ sleep 4
 mysql -e "CREATE DATABASE IF NOT EXISTS webdb;" || true
 
 echo "--- 8. Монтирование диска и копирование сайта ---"
+# 1) Основной способ: по метке тома
+ADD_CD_DEV=$(blkid -L "Additional.iso" 2>/dev/null || true)
+
+# 2) Fallback 1: любое устройство с iso9660
+if [[ -z "$ADD_CD_DEV" ]]; then
+  ADD_CD_DEV=$(blkid -t TYPE=iso9660 -o device 2>/dev/null | head -n1 || true)
+fi
+
+# 3) Fallback 2: поиск по размеру (~600–700 МБ или ~900–999 МБ)
+if [[ -z "$ADD_CD_DEV" ]]; then
+  ADD_CD_DEV=$(lsblk -dpno NAME,SIZE | awk '
+    $2 ~ /^[6-7][0-9][0-9](\.[0-9])?M$/ {print $1; exit}
+    $2 ~ /^9[0-9][0-9](\.[0-9])?M$/    {print $1; exit}
+  ')
+fi
+
+# 4) Последний fallback: /dev/sr0
+if [[ -z "$ADD_CD_DEV" ]]; then
+  ADD_CD_DEV="/dev/sr0"
+fi
+
+echo "Используем устройство: $ADD_CD_DEV"
 mkdir -p /mnt/add_cd
-mount /dev/sr0 /mnt/add_cd 2>/dev/null || true
+mount "$ADD_CD_DEV" /mnt/add_cd 2>/dev/null || true
 
 if [[ -d /mnt/add_cd/web ]]; then
   rm -rf /root/web
