@@ -6,7 +6,7 @@ if [[ "${EUID}" -ne 0 ]]; then
   exit 1
 fi
 
-echo "--- 1. Hostname---"
+echo "--- 1. Hostname ---"
 hostnamectl set-hostname br-srv.au-team.irpo
 
 echo "--- 2. Настройки интерфейса /etc/net/ifaces/enp0s3 ---"
