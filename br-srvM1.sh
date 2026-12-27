@@ -9,7 +9,6 @@ fi
 echo "--- 1. Hostname---"
 hostnamectl set-hostname br-srv.au-team.irpo
 
-
 echo "--- 2. Настройки интерфейса /etc/net/ifaces/enp0s3 ---"
 
 echo "--- 3. Задача @reboot в crontab (с шапкой) ---"
