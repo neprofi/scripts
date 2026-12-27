@@ -10,8 +10,7 @@ echo "--- 1. Hostname ---"
 hostnamectl set-hostname hq-cli.au-team.irpo
 
 echo "--- 2. Каталог /etc/net/iface и состояние интерфейсов ---"
-mkdir -p /etc/net/iface
-cd /etc/net/iface
+
 ip --br a
 
 echo "--- 3. Редактор по умолчанию и задача @reboot в crontab ---"
