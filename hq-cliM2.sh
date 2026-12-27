@@ -91,7 +91,7 @@ chronyc sources || true
 
 echo "--- 6. Создание пользователя sshuser ---"
 if ! id "sshuser" &>/dev/null; then
-  useradd sshuser -u 2026 -m -s /bin/bash || true
+  useradd sshuser -u 2027 -m -s /bin/bash || true
 fi
 echo "sshuser:P@ssw0rd" | chpasswd
 getent group wheel >/dev/null || groupadd wheel
