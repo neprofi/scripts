@@ -15,8 +15,6 @@ nameserver 192.168.1.2
 EOF
 
 echo "--- 2. Настройки в /etc/net/ifaces ---"
-echo "default via 192.168.1.1" > /etc/net/ifaces/enp0s3.100/ipv4route
-echo "nameserver 77.88.8.8" > /etc/net/ifaces/enp0s3.100/resolv.conf
 
 echo "--- 3. Задача @reboot в crontab (с шапкой и табами) ---"
 REBOOT_JOBS=(
