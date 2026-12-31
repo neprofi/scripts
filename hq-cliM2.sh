@@ -123,6 +123,16 @@ apply_sshd_top_block() {
   local tmp_new
   tmp_new="$(mktemp)"
 
+  # Проверяем, есть ли уже нужный блок в начале файла
+  if [[ -f "$SSHD_CONFIG" ]] && head -n 6 "$SSHD_CONFIG" | grep -Fqx "Port 2027" && \
+     head -n 6 "$SSHD_CONFIG" | grep -Fqx "MaxAuthTries 2" && \
+     head -n 6 "$SSHD_CONFIG" | grep -Fqx "PermitRootLogin no" && \
+     head -n 6 "$SSHD_CONFIG" | grep -Fqx "AllowUsers sshuser"; then
+    echo "Блок SSH уже настроен, пропускаем."
+    rm -f "$tmp_new"
+    return 0
+  fi
+
   # Формируем новый блок настроек
   cat <<'EOF' > "$tmp_new"
 Port 2027
